@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AudioClip, MediaInfo, Project, VideoClip } from "../../shared/schema.ts";
 import { captionRuns, clipEnd, dbToGain } from "../../shared/schema.ts";
+import { nextTime } from "./clock.ts";
 
 interface Props {
   project: Project;
@@ -40,8 +41,8 @@ function setSource(el: HTMLMediaElement, mediaId: string) {
 }
 
 /**
- * Plays the timeline with a wall clock as the master and keeps the video and
- * audio elements within a small drift of it.
+ * Plays the timeline. The active video element is the master clock (see
+ * nextTime); audio elements are kept within a small drift of the playhead.
  */
 export function Preview({ project, media, duration, time, playing, onTime, onEnded }: Props) {
   const video = useRef<HTMLVideoElement>(null);
@@ -114,7 +115,11 @@ export function Preview({ project, media, duration, time, playing, onTime, onEnd
     const tick = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
-      let t = timeRef.current + dt;
+      const prev = timeRef.current;
+      const clip = activeVideo(projectRef.current, prev);
+      const v = video.current;
+      const following = clip && v && v.dataset.media === clip.media && v.style.visibility !== "hidden" ? v : undefined;
+      let t = nextTime(prev, dt, clip, following);
       if (t >= duration) {
         t = duration;
         sync(t, false);
