@@ -1,0 +1,5 @@
+node_modules/
+web/dist/
+examples/demo/
+*.tmp
+.DS_Store

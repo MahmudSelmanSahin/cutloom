@@ -1,0 +1,36 @@
+{
+  "name": "cutloom",
+  "version": "0.1.0",
+  "description": "Open-source video editor you can watch an AI agent edit in real time",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "cutloom": "server/cli.ts"
+  },
+  "scripts": {
+    "dev": "node server/cli.ts --dev",
+    "start": "node server/cli.ts",
+    "build": "vite build",
+    "demo": "node scripts/make-demo.ts && node server/cli.ts --dev examples/demo/demo.cutloom.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
