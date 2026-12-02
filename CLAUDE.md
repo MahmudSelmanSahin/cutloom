@@ -5,6 +5,7 @@ Cutloom is an open-source (MIT) video editor built so the maintainer can watch a
 ## Working rules
 
 - **Plan before building.** Don't start a new feature until the plan and tools for it are agreed with the maintainer.
+- **Design in Figma first.** Any new screen or visible UI change is designed in Figma and approved by the maintainer before it is coded. The Figma file follows the Agentloom layout: Cover, Foundations (tokens, light + dark), Components, Screens.
 - Maintainer speaks Turkish. Reply in Turkish; write code, comments, commits and public docs in English.
 - Project notes live in the Obsidian vault: `~/obsidian kasa/Claude/Cutloom` (plan, roadmap, decisions, session notes). Update the session note at the end of each session.
 
