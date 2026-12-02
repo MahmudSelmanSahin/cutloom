@@ -6,7 +6,14 @@ import type { Change } from "./diff.ts";
 export interface ActivityEntry {
   key: number;
   time: Date;
+  /** Who most likely made the save: note edits from the UI are "you", everything else is the agent. */
+  by: "you" | "agent";
   changes: Change[];
+}
+
+function savedBy(changes: Change[], next: Project): ActivityEntry["by"] {
+  const fromUi = changes.every((c) => c.kind === "note" && next.notes.find((n) => n.id === c.id)?.author !== "agent");
+  return fromUi ? "you" : "agent";
 }
 
 export interface ExportState {
@@ -54,7 +61,7 @@ export function useProject() {
       if (!before) return;
       const changes = diffProjects(before, event.project);
       if (!changes.length) return;
-      setActivity((list) => [{ key: ++key.current, time: new Date(), changes }, ...list].slice(0, 200));
+      setActivity((list) => [{ key: ++key.current, time: new Date(), by: savedBy(changes, event.project), changes }, ...list].slice(0, 200));
       const ids = changes.filter((c) => c.type !== "removed").map((c) => c.id);
       setFlash((s) => new Set([...s, ...ids]));
       setTimeout(() => setFlash((s) => new Set([...s].filter((id) => !ids.includes(id)))), FLASH_MS);

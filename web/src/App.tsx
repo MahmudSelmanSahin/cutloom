@@ -1,143 +1,199 @@
-import { useEffect, useRef, useState } from "react";
+import { FileText, LoaderCircle } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { projectDuration } from "../../shared/schema.ts";
-import { timecode } from "./format.ts";
+import { Banners } from "./Banners.tsx";
+import { Header } from "./Header.tsx";
 import { t } from "./i18n.ts";
 import { Preview } from "./Preview.tsx";
 import { Sidebar } from "./Sidebar.tsx";
+import type { SidebarTab } from "./Sidebar.tsx";
 import { Timeline } from "./Timeline.tsx";
+import { Transport } from "./Transport.tsx";
+import { Badge, Button } from "./ui.tsx";
 import { startExport, useProject } from "./useProject.ts";
+
+type Theme = "light" | "dark";
+const THEME_KEY = "cutloom-theme";
+const TOAST_MS = 2500;
+
+function initialTheme(): Theme {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // Storage can be unavailable; fall back to the system setting.
+  }
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+/** Re-renders every second so relative times ("12 s") stay current. */
+function useNow() {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+const COMMAND = "node server/cli.ts --dev path/to/project.cutloom.json";
+
+function WaitingState() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="waiting">
+      <span className="waiting-icon">
+        <FileText size={22} strokeWidth={1.5} />
+      </span>
+      <h1 className="title-text">{t.waitingTitle}</h1>
+      <p className="secondary">{t.waitingBody}</p>
+      <div className="command mono">
+        <span className="muted">$</span>
+        <span>{COMMAND}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            void navigator.clipboard?.writeText(COMMAND).then(() => setCopied(true));
+          }}
+        >
+          {copied ? t.copied : t.copy}
+        </Button>
+      </div>
+      <span className="small muted waiting-retry">
+        <LoaderCircle size={14} strokeWidth={1.5} className="spin warning" />
+        {t.reconnecting}
+      </span>
+    </div>
+  );
+}
 
 export function App() {
   const { project, media, file, error, connected, activity, flash, exportState } = useProject();
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [pps, setPps] = useState(96);
+  const [tab, setTab] = useState<SidebarTab>("notes");
+  const [theme, setTheme] = useState<Theme>(initialTheme);
   const [exportError, setExportError] = useState<string>();
-  const noteInput = useRef<HTMLInputElement>(null);
+  const [toastKey, setToastKey] = useState<number>();
+  const noteInput = useRef<HTMLTextAreaElement>(null);
+  const now = useNow();
   const duration = project ? projectDuration(project) : 0;
   const fps = project?.fps ?? 30;
+  const latest = activity[0];
 
-  const seek = (value: number) => setTime(Math.max(0, Math.min(duration, value)));
+  const seek = useCallback((value: number) => setTime(Math.max(0, Math.min(duration, value))), [duration]);
+  const toggle = useCallback(() => {
+    setPlaying((p) => {
+      if (!p && time >= duration) setTime(0);
+      return !p;
+    });
+  }, [time, duration]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Not critical.
+    }
+  }, [theme]);
+
+  // Show a short toast over the preview for each new save.
+  useEffect(() => {
+    if (!latest) return;
+    setToastKey(latest.key);
+    const id = setTimeout(() => setToastKey(undefined), TOAST_MS);
+    return () => clearTimeout(id);
+  }, [latest?.key]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (!playing && time >= duration) setTime(0);
-        setPlaying((p) => !p);
+        toggle();
       } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         setPlaying(false);
         const delta = (e.shiftKey ? 1 : 1 / fps) * (e.key === "ArrowRight" ? 1 : -1);
         setTime((v) => Math.max(0, Math.min(duration, v + delta)));
-      } else if (e.key.toLowerCase() === "n") {
+      } else if (e.key.toLowerCase() === "n" && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         setPlaying(false);
-        noteInput.current?.focus();
+        setTab("notes");
+        requestAnimationFrame(() => noteInput.current?.focus());
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playing, time, duration, fps]);
+  }, [toggle, duration, fps]);
 
   useEffect(() => {
-    if (project) document.title = `${project.name} — Cutloom`;
+    document.title = project ? `${project.name} — Cutloom` : "Cutloom";
   }, [project?.name]);
+
+  const header = (
+    <Header
+      project={project}
+      file={file}
+      connected={connected}
+      lastSave={latest}
+      now={now}
+      theme={theme}
+      onTheme={() => setTheme((v) => (v === "dark" ? "light" : "dark"))}
+      exportState={exportState}
+      onExport={() => {
+        setExportError(undefined);
+        startExport().catch((err: Error) => setExportError(err.message));
+      }}
+    />
+  );
 
   if (!project) {
     return (
-      <div className="empty">
-        <p>{connected ? t.connecting : t.disconnected}</p>
-        {error && <pre className="error-box">{error}</pre>}
+      <div className="app">
+        {header}
+        {error && <Banners error={error} media={{}} />}
+        <WaitingState />
       </div>
     );
   }
 
-  const problems = Object.entries(media).filter(([, m]) => m.hdr || m.missing);
-  const exportLabel =
-    exportState?.state === "running"
-      ? `${t.exporting} ${Math.round(exportState.progress * 100)}%`
-      : exportState?.state === "done"
-        ? `${t.exported} ✓`
-        : t.export;
+  const toast = toastKey !== undefined && latest?.key === toastKey ? latest : undefined;
 
   return (
     <div className="app">
       {project.captionStyle.font && <style>{`@font-face { font-family: "CutloomCaption"; src: url("/api/font"); }`}</style>}
-      <header>
-        <div className="title">
-          <span className="logo">cutloom</span>
-          <b>{project.name}</b>
-          <span className="muted" title={file}>
-            {project.width}×{project.height} · {project.fps} fps · {timecode(duration)}
-          </span>
-        </div>
-        <div className="status">
-          <span className={`dot ${connected ? "on" : ""}`} title={connected ? "live" : t.disconnected} />
-          <button
-            className="primary"
-            disabled={exportState?.state === "running"}
-            onClick={() => {
-              setExportError(undefined);
-              startExport().catch((err: Error) => setExportError(err.message));
-            }}
-          >
-            {exportLabel}
-          </button>
-        </div>
-      </header>
-
-      {error && (
-        <div className="banner error">
-          <b>{t.invalid}</b>
-          <pre>{error}</pre>
-        </div>
-      )}
-      {(exportState?.state === "error" || exportError) && (
-        <div className="banner error">
-          <b>{t.exportFailed}</b>
-          <pre>{exportError ?? exportState?.error}</pre>
-        </div>
-      )}
-      {exportState?.state === "done" && <div className="banner ok">{exportState.output}</div>}
-      {problems.length > 0 && (
-        <div className="banner warn">
-          {problems.map(([id, m]) => (
-            <span key={id}>
-              {id}: {m.missing ? t.missing : t.hdr}
+      {header}
+      <Banners error={error} exportState={exportState} exportError={exportError} media={media} />
+      <div className="body">
+        <main className="main">
+          <div className="preview-area">
+            {toast && (
+              <div className="save-toast" role="status">
+                <Badge kind={toast.by} />
+                <b>{toast.changes.length === 1 ? t.savedOne : t.savedMany.replace("{n}", String(toast.changes.length))}</b>
+                <span className="small secondary">
+                  {toast.changes
+                    .slice(0, 2)
+                    .map((c) => `${c.kind} ${c.id}`)
+                    .join(" · ")}
+                  {toast.changes.length > 2 ? ` · +${toast.changes.length - 2}` : ""}
+                </span>
+              </div>
+            )}
+            <Preview project={project} media={media} duration={duration} time={time} playing={playing} onTime={setTime} onEnded={() => setPlaying(false)} />
+            <span className="caption-text muted">
+              {project.width}×{project.height} · {project.fps} fps
             </span>
-          ))}
-        </div>
-      )}
-
-      <main>
-        <div className="stage">
-          <Preview
-            project={project}
-            media={media}
-            duration={duration}
-            time={time}
-            playing={playing}
-            onTime={setTime}
-            onEnded={() => setPlaying(false)}
-          />
-          <div className="transport">
-            <button
-              onClick={() => {
-                if (!playing && time >= duration) setTime(0);
-                setPlaying((p) => !p);
-              }}
-            >
-              {playing ? t.pause : t.play}
-            </button>
-            <span className="timecode">{timecode(time, 2)}</span>
-            <span className="muted">{t.shortcuts}</span>
           </div>
-        </div>
-        <Sidebar notes={project.notes} activity={activity} time={time} flash={flash} noteInput={noteInput} onSeek={seek} />
-      </main>
-
-      <Timeline project={project} media={media} duration={duration} time={time} playing={playing} flash={flash} onSeek={seek} />
+          <Transport time={time} duration={duration} fps={fps} playing={playing} onToggle={toggle} onSeek={seek} pps={pps} onZoom={setPps} />
+          <Timeline project={project} media={media} duration={duration} time={time} playing={playing} flash={flash} pps={pps} onZoom={setPps} onSeek={seek} />
+        </main>
+        <Sidebar tab={tab} onTab={setTab} notes={project.notes} activity={activity} time={time} now={now} flash={flash} noteInput={noteInput} onSeek={seek} />
+      </div>
     </div>
   );
 }
