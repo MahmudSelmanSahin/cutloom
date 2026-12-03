@@ -34,9 +34,11 @@ interface Props {
   exportState?: ExportState;
   exportError?: string;
   media: Record<string, MediaInfo>;
+  /** False before the first valid version arrives: there is nothing older to show. */
+  hasProject?: boolean;
 }
 
-export function Banners({ error, exportState, exportError, media }: Props) {
+export function Banners({ error, exportState, exportError, media, hasProject = true }: Props) {
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const hide = (key: string) => setDismissed((s) => new Set(s).add(key));
   const show = (key: string) => !dismissed.has(key);
@@ -44,7 +46,7 @@ export function Banners({ error, exportState, exportError, media }: Props) {
   const failure = exportError ?? (exportState?.state === "error" ? exportState.error : undefined);
   const items: ReactNode[] = [];
 
-  if (error) items.push(<Banner key="invalid" kind="invalid" title={t.invalidTitle} detail={error} />);
+  if (error) items.push(<Banner key="invalid" kind="invalid" title={hasProject ? t.invalidTitle : t.invalidFirstTitle} detail={error} />);
   if (exportState?.state === "running") {
     const pct = Math.round(exportState.progress * 100);
     items.push(

@@ -22,6 +22,7 @@ interface Props {
 
 const HEAD_WIDTH = 168;
 const LANE_PAD = 12;
+const RULER_STEPS = [1, 2, 5, 10, 15, 30, 60, 120];
 const RULER_HEIGHT = 28;
 const ROW_HEIGHT: Record<Track["kind"], number> = { video: 56, caption: 40, audio: 48 };
 const TRACK_ICON = { video: Film, caption: Type, audio: Music } as const;
@@ -112,7 +113,8 @@ export function Timeline({ project, media, duration, time, playing, flash, pps, 
     onSeek(Math.max(0, Math.min(duration, (e.clientX - rect.left - LANE_PAD) / pps)));
   };
 
-  const step = pps >= 80 ? 1 : pps >= 30 ? 2 : pps >= 12 ? 5 : 10;
+  // Seconds between labelled ticks: the smallest step that keeps labels ~64 px apart.
+  const step = RULER_STEPS.find((s) => s * pps >= 64) ?? RULER_STEPS[RULER_STEPS.length - 1];
   const ticks: { s: number; major: boolean }[] = [];
   for (let i = 0; (i * step) / 2 <= duration + 5; i++) ticks.push({ s: (i * step) / 2, major: i % 2 === 0 });
 

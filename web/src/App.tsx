@@ -38,32 +38,36 @@ function useNow() {
 
 const COMMAND = "node server/cli.ts --dev path/to/project.cutloom.json";
 
-function WaitingState() {
+function WaitingState({ invalid }: { invalid: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="waiting">
       <span className="waiting-icon">
         <FileText size={22} strokeWidth={1.5} />
       </span>
-      <h1 className="title-text">{t.waitingTitle}</h1>
-      <p className="secondary">{t.waitingBody}</p>
-      <div className="command mono">
-        <span className="muted">$</span>
-        <span>{COMMAND}</span>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            void navigator.clipboard?.writeText(COMMAND).then(() => setCopied(true));
-          }}
-        >
-          {copied ? t.copied : t.copy}
-        </Button>
-      </div>
-      <span className="small muted waiting-retry">
-        <LoaderCircle size={14} strokeWidth={1.5} className="spin warning" />
-        {t.reconnecting}
-      </span>
+      <h1 className="title-text">{invalid ? t.invalidWaitTitle : t.waitingTitle}</h1>
+      <p className="secondary">{invalid ? t.invalidWaitBody : t.waitingBody}</p>
+      {!invalid && (
+        <>
+          <div className="command mono">
+            <span className="muted">$</span>
+            <span>{COMMAND}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                void navigator.clipboard?.writeText(COMMAND).then(() => setCopied(true));
+              }}
+            >
+              {copied ? t.copied : t.copy}
+            </Button>
+          </div>
+          <span className="small muted waiting-retry">
+            <LoaderCircle size={14} strokeWidth={1.5} className="spin warning" />
+            {t.reconnecting}
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -139,6 +143,7 @@ export function App() {
       project={project}
       file={file}
       connected={connected}
+      invalid={!!error}
       lastSave={latest}
       now={now}
       theme={theme}
@@ -155,8 +160,8 @@ export function App() {
     return (
       <div className="app">
         {header}
-        {error && <Banners error={error} media={{}} />}
-        <WaitingState />
+        {error && <Banners error={error} media={{}} hasProject={false} />}
+        <WaitingState invalid={!!error && connected} />
       </div>
     );
   }

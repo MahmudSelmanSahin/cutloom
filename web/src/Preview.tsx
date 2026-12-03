@@ -18,7 +18,8 @@ const DRIFT = 0.2;
 function activeVideo(p: Project, t: number): VideoClip | undefined {
   const track = p.tracks.find((tr) => tr.kind === "video");
   if (track?.kind !== "video") return undefined;
-  return track.clips.find((c) => t >= c.at && t < clipEnd(c));
+  // At the very end of a clip (the playhead parked at the end) keep its last frame.
+  return track.clips.find((c) => t >= c.at && t < clipEnd(c)) ?? track.clips.find((c) => t > c.at && t <= clipEnd(c) + 1e-6);
 }
 
 function audioClips(p: Project): AudioClip[] {
@@ -71,7 +72,7 @@ export function Preview({ project, media, duration, time, playing, onTime, onEnd
       if (clip && media[clip.media]?.hasVideo) {
         setSource(v, clip.media);
         v.style.visibility = "visible";
-        const target = clip.in + (t - clip.at);
+        const target = Math.min(clip.in + (t - clip.at), clip.out - 0.5 / p.fps);
         v.volume = Math.min(1, dbToGain(clip.volume));
         if (isPlaying) {
           if (v.paused) {

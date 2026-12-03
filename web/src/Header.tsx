@@ -9,6 +9,8 @@ interface Props {
   project?: Project;
   file?: string;
   connected: boolean;
+  /** The server reported an invalid project file (so it is up). */
+  invalid?: boolean;
   lastSave?: ActivityEntry;
   now: number;
   theme: "light" | "dark";
@@ -17,7 +19,7 @@ interface Props {
   onExport: () => void;
 }
 
-export function Header({ project, file, connected, lastSave, now, theme, onTheme, exportState, onExport }: Props) {
+export function Header({ project, file, connected, invalid, lastSave, now, theme, onTheme, exportState, onExport }: Props) {
   const exporting = exportState?.state === "running";
   const fileName = file?.split("/").pop();
   return (
@@ -35,7 +37,7 @@ export function Header({ project, file, connected, lastSave, now, theme, onTheme
         </span>
       </div>
       <span className="spacer" />
-      <Badge kind={!connected ? (project ? "offline" : "connecting") : project ? "live" : "connecting"} />
+      <Badge kind={!connected ? (project ? "offline" : "connecting") : project || invalid ? "live" : "connecting"} />
       {lastSave && (
         <span className="small secondary">
           {lastSave.by === "agent" ? t.savedByAgent : t.savedByYou} · {ago(lastSave.time, now, t.now)}
