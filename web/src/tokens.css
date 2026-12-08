@@ -1,0 +1,127 @@
+/*
+ * Design tokens mirrored from the Figma file "Cutloom — Design System"
+ * (Foundations page). Names match the Figma variables' web code syntax.
+ */
+
+:root {
+  /* Primitives */
+  --color-gray-0: #ffffff;
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f5;
+  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #a1a1aa;
+  --color-gray-600: #52525b;
+  --color-gray-700: #3f3f46;
+  --color-gray-800: #27272a;
+  --color-gray-850: #1f1f23;
+  --color-gray-900: #18181b;
+  --color-gray-950: #111113;
+  --color-gray-1000: #0a0a0b;
+  --color-loom-50: #eef2ff;
+  --color-loom-300: #a5b4fc;
+  --color-loom-400: #818cf8;
+  --color-loom-500: #6366f1;
+  --color-loom-600: #4f46e5;
+  --color-loom-950: #1e1b4b;
+
+  /* Spacing (4 px grid) and radius */
+  --spacing-1: 2px;
+  --spacing-2: 4px;
+  --spacing-3: 6px;
+  --spacing-4: 8px;
+  --spacing-5: 10px;
+  --spacing-6: 12px;
+  --spacing-7: 16px;
+  --spacing-8: 20px;
+  --spacing-9: 24px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 999px;
+
+  /* Type */
+  --font-sans: "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+}
+
+/* Color — Light */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-app: var(--color-gray-50);
+  --bg-surface: var(--color-gray-0);
+  --bg-subtle: var(--color-gray-100);
+  --bg-elevated: var(--color-gray-0);
+  --bg-inset: var(--color-gray-100);
+  --bg-hover: var(--color-gray-200);
+  --bg-preview: var(--color-gray-1000);
+  --text-primary: var(--color-gray-1000);
+  --text-secondary: var(--color-gray-600);
+  --text-muted: var(--color-gray-400);
+  --text-on-accent: var(--color-gray-0);
+  --border-default: var(--color-gray-200);
+  --border-strong: var(--color-gray-300);
+  --border-focus: var(--color-loom-500);
+  --accent-default: var(--color-loom-600);
+  --accent-hover: var(--color-loom-500);
+  --accent-subtle: var(--color-loom-50);
+  --accent-text: var(--color-loom-600);
+  --status-success: #16a34a;
+  --status-success-subtle: #dcfce7;
+  --status-warning: #d97706;
+  --status-warning-subtle: #fef3c7;
+  --status-danger: #dc2626;
+  --status-danger-subtle: #fee2e2;
+  --track-video: #3b82f6;
+  --track-video-subtle: #dbeafe;
+  --track-audio: #22c55e;
+  --track-audio-subtle: #dcfce7;
+  --track-caption: #f59e0b;
+  --track-caption-subtle: #fef3c7;
+  --track-note: #ec4899;
+  --editor-playhead: #ef4444;
+  --editor-flash: var(--color-loom-500);
+  --editor-caption-highlight: #ffd21f;
+  --shadow-tab: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* Color — Dark */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-app: var(--color-gray-1000);
+  --bg-surface: var(--color-gray-950);
+  --bg-subtle: var(--color-gray-900);
+  --bg-elevated: var(--color-gray-850);
+  --bg-inset: var(--color-gray-1000);
+  --bg-hover: var(--color-gray-800);
+  --text-primary: var(--color-gray-50);
+  --text-secondary: var(--color-gray-400);
+  --text-muted: var(--color-gray-600);
+  --border-default: var(--color-gray-800);
+  --border-strong: var(--color-gray-700);
+  --border-focus: var(--color-loom-400);
+  --accent-default: var(--color-loom-500);
+  --accent-hover: var(--color-loom-400);
+  --accent-subtle: var(--color-loom-950);
+  --accent-text: var(--color-loom-300);
+  --status-success: #4ade80;
+  --status-success-subtle: #052e16;
+  --status-warning: #fbbf24;
+  --status-warning-subtle: #451a03;
+  --status-danger: #f87171;
+  --status-danger-subtle: #450a0a;
+  --track-video-subtle: #172554;
+  --track-audio-subtle: #052e16;
+  --track-caption: #fbbf24;
+  --track-caption-subtle: #451a03;
+  --track-note: #f472b6;
+  --editor-flash: var(--color-loom-400);
+  --shadow-tab: 0 1px 2px rgb(0 0 0 / 0.4);
+}
