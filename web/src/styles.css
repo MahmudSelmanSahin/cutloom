@@ -418,6 +418,51 @@ button:disabled {
 }
 
 /* ---------- Transport */
+.resize-handle {
+  position: relative;
+  flex: none;
+  height: 8px;
+  background: var(--bg-app);
+  cursor: row-resize;
+  touch-action: none;
+  outline: none;
+}
+.resize-handle::before,
+.resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  left: 50%;
+}
+.resize-handle::before {
+  width: 100%;
+  height: 1px;
+}
+.resize-handle::after {
+  width: 32px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.resize-handle:hover::before,
+.resize-handle:focus-visible::before {
+  background: var(--border-default);
+}
+.resize-handle:hover::after,
+.resize-handle:focus-visible::after {
+  width: 40px;
+  background: var(--accent-default);
+}
+.resize-handle.dragging::before {
+  height: 2px;
+  background: var(--accent-default);
+}
+.resize-handle.dragging::after {
+  width: 48px;
+  background: var(--accent-default);
+}
+
 .transport {
   display: flex;
   align-items: center;
@@ -460,6 +505,10 @@ button:disabled {
   max-height: 40vh;
   overflow: auto;
   background: var(--bg-surface);
+}
+/* 216px = divider, transport and the smallest preview (see split.ts). */
+.timeline.resized {
+  max-height: max(88px, calc(100% - 216px));
 }
 .timeline-inner {
   position: relative;
