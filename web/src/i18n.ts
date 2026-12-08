@@ -57,6 +57,7 @@ const en = {
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   theme: "Toggle theme",
+  resizeTimeline: "Drag to resize, double-click to reset",
   dismiss: "Dismiss",
 } as const;
 
@@ -121,6 +122,7 @@ const tr: Strings = {
   zoomIn: "Yakınlaştır",
   zoomOut: "Uzaklaştır",
   theme: "Temayı değiştir",
+  resizeTimeline: "Boyutu değiştirmek için sürükle, sıfırlamak için çift tıkla",
   dismiss: "Kapat",
 };
 

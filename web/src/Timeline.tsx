@@ -16,6 +16,8 @@ interface Props {
   playing: boolean;
   flash: Set<string>;
   pps: number;
+  /** Height in px set with the divider; undefined fits the tracks. */
+  height?: number;
   onZoom: (pps: number) => void;
   onSeek: (t: number) => void;
 }
@@ -77,7 +79,7 @@ function trackMeta(track: Track): string {
   return `${track.id} · ${track.clips.length} ${t.clips}`;
 }
 
-export function Timeline({ project, media, duration, time, playing, flash, pps, onZoom, onSeek }: Props) {
+export function Timeline({ project, media, duration, time, playing, flash, pps, height, onZoom, onSeek }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const ppsRef = useRef(pps);
   ppsRef.current = pps;
@@ -154,7 +156,7 @@ export function Timeline({ project, media, duration, time, playing, flash, pps, 
   };
 
   return (
-    <div className="timeline" ref={scroller}>
+    <div className={`timeline ${height === undefined ? "" : "resized"}`} ref={scroller} style={{ height }}>
       <div className="timeline-inner" style={{ width: HEAD_WIDTH + width, height: bodyHeight }}>
         <div className="tl-row" style={{ height: RULER_HEIGHT }}>
           <div className="tl-head tl-corner caption-text muted">

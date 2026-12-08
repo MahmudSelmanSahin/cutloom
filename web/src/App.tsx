@@ -5,8 +5,10 @@ import { Banners } from "./Banners.tsx";
 import { Header } from "./Header.tsx";
 import { t } from "./i18n.ts";
 import { Preview } from "./Preview.tsx";
+import { ResizeHandle } from "./ResizeHandle.tsx";
 import { Sidebar } from "./Sidebar.tsx";
 import type { SidebarTab } from "./Sidebar.tsx";
+import { loadHeight, saveHeight } from "./split.ts";
 import { Timeline } from "./Timeline.tsx";
 import { Transport } from "./Transport.tsx";
 import { Badge, Button } from "./ui.tsx";
@@ -77,6 +79,7 @@ export function App() {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [pps, setPps] = useState(96);
+  const [timelineHeight, setTimelineHeight] = useState(loadHeight);
   const [tab, setTab] = useState<SidebarTab>("notes");
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [exportError, setExportError] = useState<string>();
@@ -103,6 +106,8 @@ export function App() {
       // Not critical.
     }
   }, [theme]);
+
+  useEffect(() => saveHeight(timelineHeight), [timelineHeight]);
 
   // Show a short toast over the preview for each new save.
   useEffect(() => {
@@ -194,8 +199,9 @@ export function App() {
               {project.width}×{project.height} · {project.fps} fps
             </span>
           </div>
+          <ResizeHandle onResize={setTimelineHeight} />
           <Transport time={time} duration={duration} fps={fps} playing={playing} onToggle={toggle} onSeek={seek} pps={pps} onZoom={setPps} />
-          <Timeline project={project} media={media} duration={duration} time={time} playing={playing} flash={flash} pps={pps} onZoom={setPps} onSeek={seek} />
+          <Timeline project={project} media={media} duration={duration} time={time} playing={playing} flash={flash} pps={pps} height={timelineHeight} onZoom={setPps} onSeek={seek} />
         </main>
         <Sidebar tab={tab} onTab={setTab} notes={project.notes} activity={activity} time={time} now={now} flash={flash} noteInput={noteInput} onSeek={seek} />
       </div>
